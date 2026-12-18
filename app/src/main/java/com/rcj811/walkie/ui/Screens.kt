@@ -332,7 +332,7 @@ fun RoomScreen(act: MainActivity, session: ChannelSession, me: Me, channel: Chan
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                if (ui.speakerOn) "喇叭" else "聽筒",
+                if (ui.speakerOn) "擴音" else "聽筒",
                 color = C.text,
                 fontSize = 14.sp,
                 modifier = Modifier
@@ -472,7 +472,7 @@ fun RoomScreen(act: MainActivity, session: ChannelSession, me: Me, channel: Chan
         }
         Spacer(Modifier.height(10.dp))
         Text(
-            if (ui.callMode) "免持通話時麥克風一直開著；用喇叭時旁人也聽得到，戴耳機效果最好" else "按返回鍵可退到背景繼續收聽",
+            if (ui.callMode) "免持通話時麥克風一直開著；開擴音時旁人也聽得到，戴耳機效果最好" else "按返回鍵可退到背景繼續收聽",
             color = C.muted, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
         )
     }
