@@ -183,6 +183,29 @@ object Repo {
         }
     }
 
+    /**
+     * 離開臨時頻道的房間時呼叫：如果房間裡已經沒有人在線，整個臨時頻道就關閉
+     * （規則只允許「成員」在「沒人在線」時這樣做）
+     */
+    suspend fun closeTempIfEmpty(ch: ChannelInfo) {
+        if (!ch.isTemp) return
+        val online = root.child("presence").child(ch.id).get().await()
+        if (online.exists()) return
+        root.child("channels").child(ch.id).removeValue().await()
+        ch.code?.let { runCatching { root.child("tempCodes").child(it).removeValue().await() } }
+        runCatching { root.child("channelMembers").child(ch.id).removeValue().await() }
+        runCatching { root.child("floor").child(ch.id).removeValue().await() }
+        runCatching { root.child("signal").child(ch.id).removeValue().await() }
+        Backend.auth.currentUser?.uid?.let { uid ->
+            runCatching { root.child("userChannels").child(uid).child(ch.id).removeValue().await() }
+        }
+    }
+
+    /** 清掉自己清單裡已經不存在的頻道 */
+    suspend fun removeMyStaleIndex(uid: String, cid: String) {
+        root.child("userChannels").child(uid).child(cid).removeValue().await()
+    }
+
     suspend fun createFixed(me: Me, rawName: String): String {
         val name = Logic.cleanName(rawName)
         if (name.isEmpty()) error("請輸入頻道名稱")

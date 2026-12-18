@@ -16,8 +16,14 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import com.rcj811.walkie.MainActivity
 import com.rcj811.walkie.R
+import com.rcj811.walkie.core.ChannelInfo
 import com.rcj811.walkie.core.Me
+import com.rcj811.walkie.core.Repo
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -106,11 +112,15 @@ class TalkService : Service() {
 /** 管理目前所在的頻道（同一時間只在一個頻道） */
 object SessionManager {
     private var engine: RtcEngine? = null
+    private var currentChannel: ChannelInfo? = null
+    private val bg = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val _current = MutableStateFlow<ChannelSession?>(null)
     val current: StateFlow<ChannelSession?> = _current
 
-    fun enter(ctx: Context, channelId: String, channelName: String): Boolean {
+    fun enter(ctx: Context, ch: ChannelInfo): Boolean {
         val app = ctx.applicationContext
+        val channelId = ch.id
+        val channelName = ch.name
         if (_current.value?.channelId == channelId) return true
         val me = Me.current() ?: return false
         leave(app)
@@ -118,6 +128,7 @@ object SessionManager {
         AudioRoute.enter(app, speaker = true)
         TalkService.start(app, channelName)
         val s = ChannelSession(app, eng, channelId, channelName, me)
+        currentChannel = ch
         _current.value = s
         s.start()
         return true
@@ -129,5 +140,9 @@ object SessionManager {
         s.stop()
         AudioRoute.exit()
         TalkService.stop(ctx.applicationContext)
+        // 臨時頻道：最後一個人離開房間，頻道就關閉
+        val ch = currentChannel
+        currentChannel = null
+        if (ch != null && ch.isTemp) bg.launch { runCatching { Repo.closeTempIfEmpty(ch) } }
     }
 }

@@ -94,9 +94,10 @@ private fun AppRoot(act: MainActivity) {
     val admins by remember(myUid) {
         Repo.admins().catch { dbError = friendlyError(it); emit(emptySet()) }
     }.collectAsState(initial = null)
-    val allChannels by remember(myUid) {
-        Repo.allChannels().catch { dbError = friendlyError(it); emit(emptyList()) }
-    }.collectAsState(initial = emptyList())
+    val allChannelsOrNull by remember(myUid) {
+        Repo.allChannels().catch { dbError = friendlyError(it) }
+    }.collectAsState(initial = null)
+    val allChannels = allChannelsOrNull ?: emptyList()
     val myIdsOrNull by remember(myUid) {
         Repo.myChannelIds(myUid).catch { dbError = friendlyError(it) }
     }.collectAsState(initial = null)
@@ -112,7 +113,7 @@ private fun AppRoot(act: MainActivity) {
     // 進頻道前先要麥克風（和通知）權限
     var pending by remember { mutableStateOf<ChannelInfo?>(null) }
     fun enterNow(ch: ChannelInfo) {
-        if (SessionManager.enter(act, ch.id, ch.name)) screen = Screen.Room(ch.id, ch.name)
+        if (SessionManager.enter(act, ch)) screen = Screen.Room(ch.id, ch.name)
     }
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
         val ch = pending
@@ -131,6 +132,14 @@ private fun AppRoot(act: MainActivity) {
             ContextCompat.checkSelfPermission(act, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) need += Manifest.permission.POST_NOTIFICATIONS
         if (need.isEmpty()) enterNow(ch) else { pending = ch; permLauncher.launch(need.toTypedArray()) }
+    }
+
+    // 已經不存在的頻道（例如臨時頻道關閉了），從自己的清單清掉
+    LaunchedEffect(allChannelsOrNull, myIdsOrNull) {
+        val all = allChannelsOrNull ?: return@LaunchedEffect
+        val ids = myIdsOrNull ?: return@LaunchedEffect
+        val exist = all.map { it.id }.toSet()
+        for (cid in ids - exist) runCatching { Repo.removeMyStaleIndex(myUid, cid) }
     }
 
     // 頻道被刪除或被移出時，自動離開

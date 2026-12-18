@@ -19,7 +19,7 @@
     "channels": {
       ".read": "auth != null",
       "$cid": {
-        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (!data.exists() && newData.child('type').val() === 'temp' && newData.child('createdBy').val() === auth.uid) || (data.exists() && newData.exists() && data.child('type').val() === 'temp' && newData.child('type').val() === 'temp' && newData.child('createdBy').val() === data.child('createdBy').val() && newData.child('code').val() === data.child('code').val()) || (data.exists() && !newData.exists() && data.child('type').val() === 'temp' && data.child('memberCount').val() <= 1))",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (!data.exists() && newData.child('type').val() === 'temp' && newData.child('createdBy').val() === auth.uid) || (data.exists() && newData.exists() && data.child('type').val() === 'temp' && newData.child('type').val() === 'temp' && newData.child('createdBy').val() === data.child('createdBy').val() && newData.child('code').val() === data.child('code').val()) || (data.exists() && !newData.exists() && data.child('type').val() === 'temp' && data.child('memberCount').val() <= 1) || (data.exists() && !newData.exists() && data.child('type').val() === 'temp' && root.child('channelMembers').child($cid).child(auth.uid).exists() && !root.child('presence').child($cid).exists()))",
         "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30" },
         "type": { ".validate": "newData.val() === 'temp' || newData.val() === 'fixed'" },
         "memberCount": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 6" }
@@ -28,7 +28,7 @@
     "channelMembers": {
       ".read": "auth != null",
       "$cid": {
-        ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (!newData.exists() && !root.child('channels').child($cid).exists()))",
         "$uid": {
           ".write": "auth != null && $uid === auth.uid && root.child('channels').child($cid).child('type').val() === 'temp'"
         }
@@ -39,7 +39,7 @@
         ".read": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())",
         ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
         "$cid": {
-          ".write": "auth != null && $uid === auth.uid && root.child('channels').child($cid).child('type').val() === 'temp'"
+          ".write": "auth != null && $uid === auth.uid && (root.child('channels').child($cid).child('type').val() === 'temp' || (!newData.exists() && !root.child('channels').child($cid).exists()))"
         }
       }
     },
@@ -64,12 +64,12 @@
       ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
       "$cid": {
         ".read": "auth != null && root.child('channelMembers').child($cid).child(auth.uid).exists()",
-        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (root.child('channelMembers').child($cid).child(auth.uid).exists() && (newData.exists() ? (newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid || data.child('since').val() < now - 65000)) : (data.child('uid').val() === auth.uid || data.child('since').val() < now - 65000))) || (!newData.exists() && data.child('uid').val() === auth.uid))"
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (root.child('channelMembers').child($cid).child(auth.uid).exists() && (newData.exists() ? (newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid || data.child('since').val() < now - 65000)) : (data.child('uid').val() === auth.uid || data.child('since').val() < now - 65000))) || (!newData.exists() && data.child('uid').val() === auth.uid) || (!newData.exists() && !root.child('channels').child($cid).exists()))"
       }
     },
     "signal": {
       "$cid": {
-        ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (!newData.exists() && !root.child('channels').child($cid).exists()))",
         "$to": {
           ".read": "auth != null && $to === auth.uid",
           ".write": "auth != null && $to === auth.uid",

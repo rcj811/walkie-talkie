@@ -132,6 +132,42 @@ await t('網頁後台一次刪除頻道（多路徑）', async () => {
   await assertSucceeds(b.ref().update({ 'userChannels/amy/f3': null, 'channelMembers/f3': null, 'presence/f3': null, 'floor/f3': null, 'signal/f3': null, 'channels/f3': null }));
 });
 
+console.log('最後一人離開房間，臨時頻道消失');
+await t('建立 t2（amy、ben 兩人）', async () => {
+  await assertSucceeds(db('amy').ref('tempCodes/555111').set('t2'));
+  await assertSucceeds(db('amy').ref('channels/t2').set({ name: '兩人房', type: 'temp', code: '555111', memberCount: 1, createdBy: 'amy' }));
+  await assertSucceeds(db('amy').ref().update({ 'channelMembers/t2/amy': true, 'userChannels/amy/t2': true }));
+  await assertSucceeds(db('ben').ref('channels/t2/memberCount').set(2));
+  await assertSucceeds(db('ben').ref().update({ 'channelMembers/t2/ben': true, 'userChannels/ben/t2': true }));
+  await assertSucceeds(db('amy').ref('presence/t2/amy').set({ name: 'Amy', join: 'a' }));
+  await assertSucceeds(db('ben').ref('presence/t2/ben').set({ name: 'Ben', join: 'b' }));
+});
+await t('amy 先離開房間：ben 還在，不能關頻道', async () => {
+  await assertSucceeds(db('amy').ref('presence/t2/amy').remove());
+  await assertFails(db('amy').ref('channels/t2').remove());
+});
+await t('外人不能關沒人的臨時頻道', async () => {
+  await assertSucceeds(db('ben').ref('presence/t2/ben').remove());
+  await assertFails(db('gus').ref('channels/t2').remove());
+});
+await t('ben 最後離開：關閉頻道並清理', async () => {
+  const b = db('ben');
+  await assertSucceeds(b.ref('channels/t2').remove());
+  await assertSucceeds(b.ref('tempCodes/555111').remove());
+  await assertSucceeds(b.ref('channelMembers/t2').remove());
+  await assertSucceeds(b.ref('floor/t2').remove());
+  await assertSucceeds(b.ref('signal/t2').remove());
+  await assertSucceeds(b.ref('userChannels/ben/t2').remove());
+});
+await t('amy 清掉自己清單裡已消失的頻道', () => assertSucceeds(db('amy').ref('userChannels/amy/t2').remove()));
+await t('不能清掉還存在的固定頻道', async () => {
+  await assertSucceeds(db('boss').ref('channels/f9').set({ name: '保留', type: 'fixed' }));
+  await assertSucceeds(db('boss').ref().update({ 'channelMembers/f9/amy': true, 'userChannels/amy/f9': true }));
+  await assertFails(db('amy').ref('userChannels/amy/f9').remove());
+  await assertFails(db('amy').ref('channelMembers/f9').remove());
+  await assertFails(db('amy').ref('signal/f9').remove());
+});
+
 console.log('連線設定');
 await t('一般人不能改 TURN', () => assertFails(db('amy').ref('config/turn').set({ urls: 'turn:x' })));
 await t('管理員可以改 TURN', () => assertSucceeds(db('boss').ref('config/turn').set({ urls: 'turn:x', username: 'u', credential: 'p' })));
