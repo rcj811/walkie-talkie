@@ -1,0 +1,126 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: 測試並編譯 APK
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # ---------- 資料庫規則測試（Firebase 模擬器） ----------
+      - name: 資料庫規則測試
+        working-directory: rules-test
+        run: |
+          set -o pipefail
+          npm install --no-audit --no-fund > /dev/null
+          npm test 2>&1 | tee ../rules.log || echo "failed" > ../rules.failed
+
+      # ---------- 編譯 ----------
+      - name: 準備 Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKM="$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-35" "build-tools;34.0.0" > /dev/null
+
+      - name: 還原固定簽章
+        run: base64 -d ci/debug.keystore.b64 > ci/debug.keystore
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: 單元測試並編譯
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest :app:assembleRelease --stacktrace --no-daemon 2>&1 | tee build.log
+
+      # 把結果推到 ci-logs 分支，方便查看
+      - name: 保存建置紀錄
+        if: always()
+        run: |
+          {
+            echo "run=${{ github.run_number }} status=${{ job.status }} sha=${{ github.sha }}"
+            echo "rules=$( [ -f rules.failed ] && echo FAILED || echo ok )"
+            echo "---- rules ----"
+            grep -E "✔|✘|規則測試|Error|error" rules.log | tail -120 || true
+            echo "---- unit tests ----"
+            grep -E "LogicTest > .* (PASSED|FAILED)" build.log | head -60 || true
+            echo "---- errors ----"
+            grep -E "^e: |error:|FAILED|What went wrong|Exception|expected:<" -A4 build.log | head -250 || true
+            echo "---- tail ----"
+            tail -60 build.log || true
+          } > summary.txt
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          cp summary.txt /tmp/summary.txt
+          git checkout --orphan ci-logs-tmp
+          git rm -rf --cached . > /dev/null
+          mkdir -p logs && cp /tmp/summary.txt logs/latest.txt
+          git add -f logs/latest.txt
+          git commit -m "CI ${{ github.run_number }}: ${{ job.status }}" > /dev/null
+          git push -f origin HEAD:ci-logs
+
+      - name: 規則測試沒過就停止
+        run: test ! -f rules.failed
+
+      - name: 整理檔名
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk "walkie-talkie-${{ github.run_number }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk walkie-talkie.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: walkie-talkie-apk
+          path: walkie-talkie-${{ github.run_number }}.apk
+
+      - name: 產生更新內容
+        run: |
+          PREV=$(git tag -l 'build-*' --sort=-v:refname | head -1)
+          {
+            echo "## 隨身對講 v1.0.${{ github.run_number }}"
+            echo
+            echo "### 更新內容"
+            if [ -n "$PREV" ]; then
+              git log "$PREV"..${{ github.sha }} --no-merges --pretty='- %s' | grep -v '^- CI ' || echo "- 例行重新編譯"
+            else
+              git log -1 ${{ github.sha }} --pretty='- %s'
+            fi
+          } > notes.md
+
+      - name: 發布到 Releases（手機可直接下載）
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: 隨身對講 v1.0.${{ github.run_number }}
+          body_path: notes.md
+          files: |
+            walkie-talkie-${{ github.run_number }}.apk
+            walkie-talkie.apk
+          prerelease: false
+          make_latest: true

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 對講機外型：天線 + 機身 + 喇叭孔 + 琥珀色螢幕 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFB020" android:pathData="M62,22h5v16h-5z" />
+    <path android:fillColor="#FFE8E4DC" android:pathData="M42,36h26a6,6 0,0 1,6 6v34a6,6 0,0 1,-6 6h-26a6,6 0,0 1,-6 -6v-34a6,6 0,0 1,6 -6z" />
+    <path android:fillColor="#FFFFB020" android:pathData="M43,43h24v10h-24z" />
+    <path android:fillColor="#FF121416" android:pathData="M45,60h20v3h-20zM45,66h20v3h-20zM45,72h20v3h-20z" />
+</vector>
