@@ -51,6 +51,7 @@
       }
     },
     "presence": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
       "$cid": {
         ".read": "auth != null && root.child('channelMembers').child($cid).child(auth.uid).exists()",
         ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
@@ -60,6 +61,7 @@
       }
     },
     "floor": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
       "$cid": {
         ".read": "auth != null && root.child('channelMembers').child($cid).child(auth.uid).exists()",
         ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (root.child('channelMembers').child($cid).child(auth.uid).exists() && (newData.exists() ? (newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid || data.child('since').val() < now - 65000)) : (data.child('uid').val() === auth.uid || data.child('since').val() < now - 65000))) || (!newData.exists() && data.child('uid').val() === auth.uid))"

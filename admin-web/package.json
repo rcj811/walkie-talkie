@@ -1,0 +1,15 @@
+{
+  "name": "walkie-admin-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "firebase": "12.19.0",
+    "lucide": "0.469.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

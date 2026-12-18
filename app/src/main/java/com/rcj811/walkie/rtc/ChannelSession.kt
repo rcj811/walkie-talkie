@@ -51,6 +51,7 @@ data class SessionUi(
     val peerStates: Map<String, String> = emptyMap(), // uid -> connecting/connected/reconnecting
     val serverConnected: Boolean = false,
     val speakerOn: Boolean = true,
+    val callMode: Boolean = false, // 通話模式：麥克風一直開著
 )
 
 /**
@@ -106,6 +107,7 @@ class ChannelSession(
     private var wantTalk = false
     private var talkJob: Job? = null
     private var stopped = false
+    private var callMode = false
 
     private val valueListeners = mutableListOf<Pair<DatabaseReference, ValueEventListener>>()
     private var inboxListener: ChildEventListener? = null
@@ -202,7 +204,7 @@ class ChannelSession(
     private fun announce() {
         myPresence.onDisconnect().removeValue()
         myPresence.setValue(
-            mapOf("name" to me.name, "photo" to me.photo, "join" to myJoin, "t" to ServerValue.TIMESTAMP)
+            mapOf("name" to me.name, "photo" to me.photo, "join" to myJoin, "call" to callMode, "t" to ServerValue.TIMESTAMP)
         )
         if (_ui.value.talking) floorRef.onDisconnect().removeValue()
     }
@@ -231,6 +233,7 @@ class ChannelSession(
                 c.child("name").getValue(String::class.java) ?: "成員",
                 c.child("photo").getValue(String::class.java),
                 join,
+                c.child("call").getValue(Boolean::class.java) == true,
             )
         }.toMap()
 
@@ -455,7 +458,7 @@ class ChannelSession(
 
     fun pressTalk() {
         scope.launch {
-            if (stopped || _ui.value.talking || _ui.value.acquiring) return@launch
+            if (stopped || callMode || _ui.value.talking || _ui.value.acquiring) return@launch
             val sp = _ui.value.speaker
             if (sp != null && sp.uid != me.uid) { Tones.busy(); return@launch }
             wantTalk = true
@@ -504,7 +507,7 @@ class ChannelSession(
     private fun stopTalking() {
         val job = talkJob
         talkJob = null
-        engine.setMic(false)
+        engine.setMic(callMode)
         update { copy(talking = false, talkSecondsLeft = 0) }
         Tones.end()
         scope.launch { releaseFloorRemote() }
@@ -534,9 +537,26 @@ class ChannelSession(
         // 我以為自己在講，但麥克風權已經不是我的（例如斷線被移除）→ 停止送聲音
         if (_ui.value.talking && valid?.uid != me.uid) {
             talkJob?.cancel(); talkJob = null
-            engine.setMic(false)
+            engine.setMic(callMode)
             update { copy(talking = false, talkSecondsLeft = 0) }
         }
+    }
+
+    /** 通話模式：開啟後麥克風一直開著，不用按按鈕，大家可同時說話（像打電話） */
+    fun setCallMode(on: Boolean) {
+        if (stopped || on == callMode) return
+        if (on && _ui.value.talking) stopTalking()
+        wantTalk = false
+        callMode = on
+        if (on) {
+            Tones.start()
+            scope.launch { delay(150); if (callMode) engine.setMic(true) }
+        } else {
+            engine.setMic(false)
+            Tones.end()
+        }
+        update { copy(callMode = on) }
+        myPresence.child("call").setValue(on)
     }
 
     fun setSpeaker(on: Boolean) {

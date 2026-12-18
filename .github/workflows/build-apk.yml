@@ -16,6 +16,8 @@ jobs:
   apk:
     name: 測試並編譯 APK
     runs-on: ubuntu-24.04
+    env:
+      SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,6 +39,22 @@ jobs:
           set -o pipefail
           npm install --no-audit --no-fund > /dev/null
           npm test 2>&1 | tee ../rules.log || echo "failed" > ../rules.failed
+
+      # ---------- 網頁後台：打包並部署到 Firebase Hosting（同時更新資料庫規則） ----------
+      - name: 打包網頁後台
+        working-directory: admin-web
+        run: |
+          npm install --no-audit --no-fund > /dev/null
+          npm run build
+
+      - name: 部署網頁後台與資料庫規則
+        if: env.SA != '' && github.ref == 'refs/heads/main' && hashFiles('rules.failed') == ''
+        run: |
+          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          set -o pipefail
+          rules-test/node_modules/.bin/firebase deploy --only hosting,database --project walkie-talkie-2fdc4 --non-interactive 2>&1 | tee web.log || echo "failed" > web.failed
+          rm -f "$RUNNER_TEMP/sa.json"
 
       # ---------- 編譯 ----------
       - name: 準備 Android SDK
@@ -67,6 +85,9 @@ jobs:
           {
             echo "run=${{ github.run_number }} status=${{ job.status }} sha=${{ github.sha }}"
             echo "rules=$( [ -f rules.failed ] && echo FAILED || echo ok )"
+            if [ -z "$SA" ]; then echo "web=skipped (no FIREBASE_SERVICE_ACCOUNT secret)"; elif [ -f web.failed ]; then echo "web=FAILED"; else echo "web=deployed"; fi
+            echo "---- web ----"
+            tail -25 web.log 2>/dev/null || true
             echo "---- rules ----"
             grep -E "✔|✘|規則測試|Error|error" rules.log | tail -120 || true
             echo "---- unit tests ----"

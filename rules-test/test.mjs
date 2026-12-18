@@ -82,6 +82,13 @@ await t('卡住的麥克風（超過 65 秒）可以被接手', async () => {
   await assertSucceeds(db('ben').ref('floor/t1').set({ uid: 'ben', name: 'Ben', since: now }));
 });
 
+await t('管理員可看全部頻道在線狀態（網頁後台用）', () => assertSucceeds(db('boss').ref('presence').get()));
+await t('管理員可看誰在說話（網頁後台用）', () => assertSucceeds(db('boss').ref('floor').get()));
+await t('一般人不能看全部在線狀態', () => assertFails(db('amy').ref('presence').get()));
+await t('切換通話模式', () => assertSucceeds(db('amy').ref('presence/t1/amy/call').set(true)));
+await t('網頁後台一次加入成員（多路徑）', () => assertSucceeds(db('boss').ref().update({ 'channelMembers/t1/zed': true, 'userChannels/zed/t1': true })));
+await t('網頁後台一次移出成員', () => assertSucceeds(db('boss').ref().update({ 'channelMembers/t1/zed': null, 'userChannels/zed/t1': null })));
+
 console.log('連線訊息');
 await t('ben 傳訊息給 amy', () => assertSucceeds(db('ben').ref('signal/t1/amy').push({ from: 'ben', t: 'offer', sdp: 'x' })));
 await t('不能冒名傳訊息', () => assertFails(db('ben').ref('signal/t1/amy').push({ from: 'cat', t: 'offer' })));
@@ -116,6 +123,13 @@ await t('管理員刪固定頻道（含清理）', async () => {
   await assertSucceeds(b.ref('floor/f1').remove());
   await assertSucceeds(b.ref('signal/f1').remove());
   await assertSucceeds(b.ref('channels/f1').remove());
+});
+
+await t('網頁後台一次刪除頻道（多路徑）', async () => {
+  const b = db('boss');
+  await assertSucceeds(b.ref('channels/f3').set({ name: '測試', type: 'fixed' }));
+  await assertSucceeds(b.ref().update({ 'channelMembers/f3/amy': true, 'userChannels/amy/f3': true }));
+  await assertSucceeds(b.ref().update({ 'userChannels/amy/f3': null, 'channelMembers/f3': null, 'presence/f3': null, 'floor/f3': null, 'signal/f3': null, 'channels/f3': null }));
 });
 
 console.log('連線設定');

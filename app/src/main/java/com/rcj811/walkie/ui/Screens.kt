@@ -306,6 +306,7 @@ fun RoomScreen(act: MainActivity, session: ChannelSession, me: Me, channel: Chan
     val connected = others.count { ui.peerStates[it.uid] == "connected" }
     val speaker = ui.speaker
     val otherSpeaking = speaker != null && speaker.uid != me.uid
+    val inCall = ui.online.filter { it.call || (it.uid == me.uid && ui.callMode) }
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -316,6 +317,19 @@ fun RoomScreen(act: MainActivity, session: ChannelSession, me: Me, channel: Chan
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onLeave).padding(8.dp),
             )
             Spacer(Modifier.weight(1f))
+            Text(
+                if (ui.callMode) "通話模式：開" else "通話模式",
+                color = if (ui.callMode) C.bg else C.text,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(if (ui.callMode) C.green else Color.Transparent)
+                    .border(1.dp, if (ui.callMode) C.green else C.line, RoundedCornerShape(50))
+                    .clickable { session.setCallMode(!ui.callMode) }
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+            )
+            Spacer(Modifier.width(8.dp))
             Text(
                 if (ui.speakerOn) "喇叭" else "聽筒",
                 color = C.text,
@@ -368,6 +382,15 @@ fun RoomScreen(act: MainActivity, session: ChannelSession, me: Me, channel: Chan
                         color = if (speaker.uid == me.uid) C.amber else C.green, fontSize = 15.sp,
                     )
                 }
+            } else if (inCall.isNotEmpty()) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        inCall.take(4).forEach { Avatar(it.name, it.photo, 72.dp, ring = C.green) }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text("通話中", color = C.green, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(inCall.joinToString("、") { if (it.uid == me.uid) "你" else it.name }, color = C.text, fontSize = 15.sp, textAlign = TextAlign.Center)
+                }
             } else {
                 Text("頻道安靜中", color = C.muted, fontSize = 16.sp)
             }
@@ -391,54 +414,59 @@ fun RoomScreen(act: MainActivity, session: ChannelSession, me: Me, channel: Chan
                             )
                         }
                         Text(if (m.uid == me.uid) "我" else m.name, color = C.text, fontSize = 12.sp, maxLines = 1)
+                        if (m.call || (m.uid == me.uid && ui.callMode)) Text("通話", color = C.green, fontSize = 11.sp)
                     }
                 }
             }
             Spacer(Modifier.height(16.dp))
         }
 
-        // 按住說話
+        // 按住說話 / 通話模式
         val btnColor by animateColorAsState(
-            when { ui.talking -> C.amber; otherSpeaking -> C.surfaceHi; else -> C.surface }, label = "ptt",
+            when { ui.callMode -> C.green; ui.talking -> C.amber; otherSpeaking -> C.surfaceHi; else -> C.surface }, label = "ptt",
         )
         val scale by animateFloatAsState(if (ui.talking) 1.06f else 1f, label = "pttScale")
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier
-                    .size(190.dp)
-                    .scale(scale)
-                    .clip(CircleShape)
-                    .background(btnColor)
-                    .border(4.dp, if (otherSpeaking) C.line else C.amber, CircleShape)
-                    .pointerInput(session) {
-                        detectTapGestures(onPress = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            session.pressTalk()
-                            tryAwaitRelease()
-                            session.releaseTalk()
-                        })
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
+            val base = Modifier
+                .size(190.dp)
+                .scale(scale)
+                .clip(CircleShape)
+                .background(btnColor)
+                .border(4.dp, when { ui.callMode -> C.green; otherSpeaking -> C.line; else -> C.amber }, CircleShape)
+            val gesture = if (ui.callMode) {
+                base.clickable { session.setCallMode(false) }
+            } else {
+                base.pointerInput(session) {
+                    detectTapGestures(onPress = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        session.pressTalk()
+                        tryAwaitRelease()
+                        session.releaseTalk()
+                    })
+                }
+            }
+            Box(gesture, contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         when {
+                            ui.callMode -> "通話中"
                             ui.talking -> "放開結束"
                             ui.acquiring -> "連線中…"
                             otherSpeaking -> "${speaker?.name} 說話中"
                             else -> "按住說話"
                         },
-                        color = when { ui.talking -> C.bg; otherSpeaking -> C.muted; else -> C.amber },
+                        color = when { ui.callMode || ui.talking -> C.bg; otherSpeaking -> C.muted; else -> C.amber },
                         fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 16.dp), maxLines = 2,
                     )
+                    if (ui.callMode) Text("點一下結束通話", color = C.bg, fontSize = 13.sp)
                     if (ui.talking) Text("${ui.talkSecondsLeft}", color = C.bg, fontFamily = Mono, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
         Spacer(Modifier.height(10.dp))
         Text(
-            "按返回鍵可退到背景繼續收聽",
+            if (ui.callMode) "通話模式麥克風一直開著；用喇叭時旁人也聽得到，戴耳機效果最好" else "按返回鍵可退到背景繼續收聽",
             color = C.muted, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
         )
     }

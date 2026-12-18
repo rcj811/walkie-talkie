@@ -74,7 +74,7 @@ data class ChannelInfo(
 
 data class UserInfo(val uid: String, val name: String, val email: String, val photo: String?)
 
-data class PresenceMember(val uid: String, val name: String, val photo: String?, val join: String)
+data class PresenceMember(val uid: String, val name: String, val photo: String?, val join: String, val call: Boolean = false)
 
 data class FloorInfo(val uid: String, val name: String, val photo: String?, val since: Long)
 
