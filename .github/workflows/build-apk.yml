@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      RT: ${{ secrets.RELEASE_TOKEN }}
+      PUBLIC_REPO: rcj811/walkie-talkie-app
     steps:
       - uses: actions/checkout@v4
         with:
@@ -104,10 +106,11 @@ jobs:
           ls -la $OUT
           cp $OUT/app-universal-release.apk "walkie-talkie-${{ github.run_number }}.apk"
           cp $OUT/app-universal-release.apk walkie-talkie.apk
-          # 放到網站給 App 自動更新與員工下載（依 CPU 分開，檔案小）
-          mkdir -p admin-web/dist/app
-          cp $OUT/app-arm64-v8a-release.apk admin-web/dist/app/walkie-talkie-arm64-v8a.apk
-          cp $OUT/app-armeabi-v7a-release.apk admin-web/dist/app/walkie-talkie-armeabi-v7a.apk
+          # 依 CPU 分開的小檔，放到公開專案給員工下載與 App 自動更新
+          mkdir -p pub
+          cp $OUT/app-arm64-v8a-release.apk pub/walkie-talkie-arm64-v8a.apk
+          cp $OUT/app-armeabi-v7a-release.apk pub/walkie-talkie-armeabi-v7a.apk
+          cp $OUT/app-universal-release.apk pub/walkie-talkie.apk
 
       - uses: actions/upload-artifact@v4
         with:
@@ -128,15 +131,36 @@ jobs:
             fi
           } > notes.md
 
+      # 公開專案只放 APK（程式碼仍是私有）；Firebase 免費方案不能放 APK
+      - name: 發布 APK 到公開專案
+        id: pub
+        if: env.RT != '' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: ${{ env.PUBLIC_REPO }}
+          token: ${{ env.RT }}
+          tag_name: build-${{ github.run_number }}
+          name: 隨身對講 v1.0.${{ github.run_number }}
+          body_path: notes.md
+          files: |
+            pub/walkie-talkie-arm64-v8a.apk
+            pub/walkie-talkie-armeabi-v7a.apk
+            pub/walkie-talkie.apk
+          make_latest: true
+
       - name: 產生版本資訊（App 自動更新用）
+        if: steps.pub.outcome == 'success'
         run: |
+          mkdir -p admin-web/dist/app
           node -e '
             const fs = require("fs");
             const n = process.env.RUN;
+            const base = "https://github.com/" + process.env.PUBLIC_REPO + "/releases/download/build-" + n + "/";
             const notes = fs.readFileSync("notes.md", "utf8").split("\n").filter(l => l.startsWith("- ")).join("\n");
             fs.writeFileSync("admin-web/dist/app/version.json", JSON.stringify({
               versionCode: Number(n), versionName: "1.0." + n, notes,
-              apks: { "arm64-v8a": "app/walkie-talkie-arm64-v8a.apk", "armeabi-v7a": "app/walkie-talkie-armeabi-v7a.apk" }
+              apks: { "arm64-v8a": base + "walkie-talkie-arm64-v8a.apk", "armeabi-v7a": base + "walkie-talkie-armeabi-v7a.apk", "universal": base + "walkie-talkie.apk" }
             }, null, 2));'
           cat admin-web/dist/app/version.json
         env:
@@ -156,7 +180,8 @@ jobs:
         run: |
           {
             if [ -z "$SA" ]; then echo "web=skipped (no FIREBASE_SERVICE_ACCOUNT secret)"; elif [ -f web.failed ]; then echo "web=FAILED"; elif [ -f web.log ]; then echo "web=deployed"; else echo "web=not-run"; fi
-            echo "apk-files:"; ls -la admin-web/dist/app 2>/dev/null || true
+            echo "public-release=${{ steps.pub.outcome }}"
+            echo "version.json:"; cat admin-web/dist/app/version.json 2>/dev/null || echo "(none)"
             echo "---- web ----"; tail -15 web.log 2>/dev/null || true
             echo; cat /tmp/summary.txt
           } > logs/latest.txt
