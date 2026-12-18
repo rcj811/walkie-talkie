@@ -1,3 +1,32 @@
+web=deployed
+public-release=success
+version.json:
+{
+  "versionCode": 14,
+  "versionName": "1.0.14",
+  "notes": "- 音質改善：改用 WebRTC 回音消除（AEC3）、48kHz、48kbps 高清語音",
+  "apks": {
+    "arm64-v8a": "https://github.com/rcj811/walkie-talkie-app/releases/download/build-14/walkie-talkie-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/rcj811/walkie-talkie-app/releases/download/build-14/walkie-talkie-armeabi-v7a.apk",
+    "universal": "https://github.com/rcj811/walkie-talkie-app/releases/download/build-14/walkie-talkie.apk"
+  }
+}---- web ----
+[36m[1mi  hosting[walkie-talkie-2fdc4]:[22m[39m beginning deploy...
+[36m[1mi  hosting[walkie-talkie-2fdc4]:[22m[39m found 5 files in [1madmin-web/dist[22m
+[36m[1mi  hosting:[22m[39m upload complete
+[32m[1m✔  hosting[walkie-talkie-2fdc4]:[22m[39m file upload complete
+[36m[1mi [22m[39m [1m[36mdatabase: [39m[22mreleasing rules...
+[32m[1m✔ [22m[39m [1m[32mdatabase: [39m[22mrules for database [1mwalkie-talkie-2fdc4-default-rtdb[22m released successfully
+[36m[1mi  hosting[walkie-talkie-2fdc4]:[22m[39m finalizing version...
+[32m[1m✔  hosting[walkie-talkie-2fdc4]:[22m[39m version finalized
+[36m[1mi  hosting[walkie-talkie-2fdc4]:[22m[39m releasing new version...
+[32m[1m✔  hosting[walkie-talkie-2fdc4]:[22m[39m release complete
+
+[32m[1m✔ [22m[39m [1m[4mDeploy complete![24m[22m
+
+[1mProject Console:[22m https://console.firebase.google.com/project/walkie-talkie-2fdc4/overview
+[1mHosting URL:[22m https://walkie-talkie-2fdc4.web.app
+
 run=14 status=success sha=5739be5793a425b89b0c8086d16ebda297316622
 rules=ok
 ---- rules ----
