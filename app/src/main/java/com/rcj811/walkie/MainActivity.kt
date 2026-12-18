@@ -40,6 +40,7 @@ import com.rcj811.walkie.ui.HomeScreen
 import com.rcj811.walkie.ui.LoginScreen
 import com.rcj811.walkie.ui.RoomScreen
 import com.rcj811.walkie.ui.SetupScreen
+import com.rcj811.walkie.ui.UpdatePrompt
 import com.rcj811.walkie.ui.WalkieTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
@@ -59,6 +60,7 @@ class MainActivity : ComponentActivity() {
             WalkieTheme {
                 Box(Modifier.fillMaxSize().background(C.bg).safeDrawingPadding()) {
                     AppRoot(this@MainActivity)
+                    if (Backend.ready) UpdatePrompt(this@MainActivity)
                 }
             }
         }

@@ -29,6 +29,16 @@ android {
         }
     }
 
+    // 依手機 CPU 分開打包，檔案比較小（下載省流量）；另外產生一個通用版放 GitHub Releases
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = true
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

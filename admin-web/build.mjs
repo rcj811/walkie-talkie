@@ -15,4 +15,5 @@ await build({
 });
 cpSync('src/index.html', 'dist/index.html');
 cpSync('src/style.css', 'dist/style.css');
+cpSync('src/download.html', 'dist/download.html');
 console.log('built dist/');

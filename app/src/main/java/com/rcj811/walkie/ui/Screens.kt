@@ -755,3 +755,71 @@ private fun requestIgnoreBattery(ctx: Context) {
         runCatching { ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
     }
 }
+
+// =====================================================================
+// 自動更新提示
+// =====================================================================
+
+@Composable
+fun UpdatePrompt(act: MainActivity) {
+    val scope = rememberCoroutineScope()
+    var info by remember { mutableStateOf<com.rcj811.walkie.core.UpdateInfo?>(null) }
+    var progress by remember { mutableStateOf(-1) } // -1 未開始；0..100 下載中；101 已下載
+    var file by remember { mutableStateOf<java.io.File?>(null) }
+    var needPermission by remember { mutableStateOf(false) }
+    var dismissed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { info = com.rcj811.walkie.core.Updater.check() }
+    val u = info ?: return
+    if (dismissed) return
+
+    fun tryInstall() {
+        val f = file ?: return
+        if (com.rcj811.walkie.core.Updater.canInstall(act)) {
+            needPermission = false
+            com.rcj811.walkie.core.Updater.install(act, f)
+        } else needPermission = true
+    }
+
+    AlertDialog(
+        onDismissRequest = { if (progress < 0) dismissed = true },
+        title = { Text("有新版本 v${u.versionName}") },
+        text = {
+            Column {
+                when {
+                    needPermission -> Text("第一次更新需要允許「安裝不明來源的應用程式」。按「去設定」打開開關，回來後按「繼續安裝」。")
+                    progress in 0..100 -> {
+                        Text("下載中… $progress%")
+                        Spacer(Modifier.height(8.dp))
+                        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(C.surfaceHi)) {
+                            Box(Modifier.fillMaxWidth(progress / 100f).height(6.dp).background(C.amber))
+                        }
+                    }
+                    progress == 101 -> Text("下載完成，按「安裝」更新。")
+                    else -> Text(u.notes.ifBlank { "修正與改善" }.take(600), fontSize = 14.sp)
+                }
+            }
+        },
+        confirmButton = {
+            when {
+                needPermission -> Row {
+                    TextButton(onClick = { com.rcj811.walkie.core.Updater.openInstallPermission(act) }) { Text("去設定", color = C.muted) }
+                    TextButton(onClick = { tryInstall() }) { Text("繼續安裝", color = C.amber) }
+                }
+                progress in 0..100 -> {}
+                progress == 101 -> TextButton(onClick = { tryInstall() }) { Text("安裝", color = C.amber) }
+                else -> TextButton(onClick = {
+                    progress = 0
+                    scope.launch {
+                        runCatching { com.rcj811.walkie.core.Updater.download(act, u) { progress = it } }
+                            .onSuccess { file = it; progress = 101; tryInstall() }
+                            .onFailure { progress = -1; act.toast("下載失敗：${it.message}") }
+                    }
+                }) { Text("立即更新", color = C.amber) }
+            }
+        },
+        dismissButton = {
+            if (progress < 0 && !needPermission) TextButton(onClick = { dismissed = true }) { Text("稍後", color = C.muted) }
+        },
+        containerColor = C.surface,
+    )
+}

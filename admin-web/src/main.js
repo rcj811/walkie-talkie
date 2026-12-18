@@ -321,7 +321,7 @@ function settingsView() {
       <dl class="kv">
         <dt>Firebase 專案</dt><dd>${esc(store.projectId)}</dd>
         <dt>管理員人數</dt><dd>${Object.keys(S.data.admins || {}).length}</dd>
-        <dt>App 下載</dt><dd>GitHub → rcj811/walkie-talkie → Releases</dd>
+        <dt>App 下載頁</dt><dd><a href="download" style="color:var(--color-primary)">${esc(location.origin)}/download</a>（傳給員工安裝）</dd>
       </dl>
     </section>
   </div>`;

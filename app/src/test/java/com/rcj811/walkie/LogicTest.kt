@@ -4,6 +4,7 @@ import com.rcj811.walkie.core.ConfigParser
 import com.rcj811.walkie.core.Logic
 import com.rcj811.walkie.core.SdpTweaks
 import com.rcj811.walkie.core.TurnParser
+import com.rcj811.walkie.core.UpdateLogic
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -144,5 +145,20 @@ class LogicTest {
         val s = ConfigParser.parse(json, "com.rcj811.walkie")!!
         assertEquals("web2", s.webClientId)
         assertEquals("https://p.firebaseio.com", s.databaseUrl)
+    }
+
+    @Test fun 更新_依CPU挑APK() {
+        val apks = mapOf("arm64-v8a" to "app/a64.apk", "armeabi-v7a" to "app/a32.apk")
+        assertEquals("app/a64.apk", UpdateLogic.pickApk(apks, listOf("arm64-v8a", "armeabi-v7a")))
+        assertEquals("app/a32.apk", UpdateLogic.pickApk(apks, listOf("armeabi-v7a", "armeabi")))
+        assertNull(UpdateLogic.pickApk(apks, listOf("x86_64")))
+        assertEquals("u.apk", UpdateLogic.pickApk(apks + ("universal" to "u.apk"), listOf("x86_64")))
+    }
+
+    @Test fun 更新_版本比較與網址() {
+        assertTrue(UpdateLogic.isNewer(8, 7))
+        assertFalse(UpdateLogic.isNewer(7, 7))
+        assertEquals("https://x.web.app/app/a.apk", UpdateLogic.resolve("https://x.web.app/", "/app/a.apk"))
+        assertEquals("https://cdn/a.apk", UpdateLogic.resolve("https://x.web.app", "https://cdn/a.apk"))
     }
 }

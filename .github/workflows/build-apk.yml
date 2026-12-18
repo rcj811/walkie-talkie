@@ -47,15 +47,6 @@ jobs:
           npm install --no-audit --no-fund > /dev/null
           npm run build
 
-      - name: 部署網頁後台與資料庫規則
-        if: env.SA != '' && github.ref == 'refs/heads/main' && hashFiles('rules.failed') == ''
-        run: |
-          echo "$SA" > "$RUNNER_TEMP/sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          set -o pipefail
-          rules-test/node_modules/.bin/firebase deploy --only hosting,database --project walkie-talkie-2fdc4 --non-interactive 2>&1 | tee web.log || echo "failed" > web.failed
-          rm -f "$RUNNER_TEMP/sa.json"
-
       # ---------- 編譯 ----------
       - name: 準備 Android SDK
         run: |
@@ -85,9 +76,6 @@ jobs:
           {
             echo "run=${{ github.run_number }} status=${{ job.status }} sha=${{ github.sha }}"
             echo "rules=$( [ -f rules.failed ] && echo FAILED || echo ok )"
-            if [ -z "$SA" ]; then echo "web=skipped (no FIREBASE_SERVICE_ACCOUNT secret)"; elif [ -f web.failed ]; then echo "web=FAILED"; else echo "web=deployed"; fi
-            echo "---- web ----"
-            tail -25 web.log 2>/dev/null || true
             echo "---- rules ----"
             grep -E "✔|✘|規則測試|Error|error" rules.log | tail -120 || true
             echo "---- unit tests ----"
@@ -112,8 +100,14 @@ jobs:
 
       - name: 整理檔名
         run: |
-          cp app/build/outputs/apk/release/app-release.apk "walkie-talkie-${{ github.run_number }}.apk"
-          cp app/build/outputs/apk/release/app-release.apk walkie-talkie.apk
+          OUT=app/build/outputs/apk/release
+          ls -la $OUT
+          cp $OUT/app-universal-release.apk "walkie-talkie-${{ github.run_number }}.apk"
+          cp $OUT/app-universal-release.apk walkie-talkie.apk
+          # 放到網站給 App 自動更新與員工下載（依 CPU 分開，檔案小）
+          mkdir -p admin-web/dist/app
+          cp $OUT/app-arm64-v8a-release.apk admin-web/dist/app/walkie-talkie-arm64-v8a.apk
+          cp $OUT/app-armeabi-v7a-release.apk admin-web/dist/app/walkie-talkie-armeabi-v7a.apk
 
       - uses: actions/upload-artifact@v4
         with:
@@ -133,6 +127,42 @@ jobs:
               git log -1 ${{ github.sha }} --pretty='- %s'
             fi
           } > notes.md
+
+      - name: 產生版本資訊（App 自動更新用）
+        run: |
+          node -e '
+            const fs = require("fs");
+            const n = process.env.RUN;
+            const notes = fs.readFileSync("notes.md", "utf8").split("\n").filter(l => l.startsWith("- ")).join("\n");
+            fs.writeFileSync("admin-web/dist/app/version.json", JSON.stringify({
+              versionCode: Number(n), versionName: "1.0." + n, notes,
+              apks: { "arm64-v8a": "app/walkie-talkie-arm64-v8a.apk", "armeabi-v7a": "app/walkie-talkie-armeabi-v7a.apk" }
+            }, null, 2));'
+          cat admin-web/dist/app/version.json
+        env:
+          RUN: ${{ github.run_number }}
+
+      - name: 部署網頁後台與資料庫規則
+        if: env.SA != '' && github.ref == 'refs/heads/main' && hashFiles('rules.failed') == ''
+        run: |
+          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          set -o pipefail
+          rules-test/node_modules/.bin/firebase deploy --only hosting,database --project walkie-talkie-2fdc4 --non-interactive 2>&1 | tee web.log || echo "failed" > web.failed
+          rm -f "$RUNNER_TEMP/sa.json"
+
+      - name: 紀錄部署結果
+        if: always()
+        run: |
+          {
+            if [ -z "$SA" ]; then echo "web=skipped (no FIREBASE_SERVICE_ACCOUNT secret)"; elif [ -f web.failed ]; then echo "web=FAILED"; elif [ -f web.log ]; then echo "web=deployed"; else echo "web=not-run"; fi
+            echo "apk-files:"; ls -la admin-web/dist/app 2>/dev/null || true
+            echo "---- web ----"; tail -15 web.log 2>/dev/null || true
+            echo; cat /tmp/summary.txt
+          } > logs/latest.txt
+          git add -f logs/latest.txt
+          git commit -m "CI ${{ github.run_number }}: deploy" > /dev/null || true
+          git push -f origin HEAD:ci-logs
 
       - name: 發布到 Releases（手機可直接下載）
         uses: softprops/action-gh-release@v2

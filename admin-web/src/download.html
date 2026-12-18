@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>下載隨身對講 App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dl { min-height: 100vh; display: grid; grid-template-columns: 1fr minmax(0, 520px) 1fr; }
+    .dl-body { grid-column: 2; padding: 48px 24px 64px; }
+    .dl h1 { font-size: 40px; line-height: 1.25; margin: 32px 0 12px; }
+    .dl ol { padding-left: 20px; color: var(--color-muted); margin: 32px 0; }
+    .dl ol li { margin-bottom: 8px; }
+    .dl .alt { display: block; margin-top: 12px; color: var(--color-muted); font-size: 13px; }
+    .dl .alt a { color: var(--color-primary); }
+    .dl .btn.big { width: 100%; min-height: 56px; font-size: 16px; text-decoration: none; }
+    .dl footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--color-line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    @media (max-width: 480px) { .dl h1 { font-size: 28px; } }
+  </style>
+</head>
+<body>
+  <div class="dl">
+    <main class="dl-body">
+      <div class="lcd"><span class="lcd-title">隨身對講</span><span class="lcd-sub" id="ver">ANDROID</span></div>
+      <h1>按住就說話，<br>放開就收聽。</h1>
+      <p class="muted">公司同事之間的手機對講機。用 Google 帳號登入，管理員把你加進頻道就能開始對講。</p>
+      <a class="btn primary big" id="main" href="app/walkie-talkie-arm64-v8a.apk">下載 Android App</a>
+      <span class="alt">裝不起來？舊型手機請改用 <a id="v7" href="app/walkie-talkie-armeabi-v7a.apk">32 位元版本</a></span>
+      <ol>
+        <li>下載後點開檔案，若跳出「不明來源」提醒，按「設定」允許安裝</li>
+        <li>打開 App，用公司的 Google 帳號登入</li>
+        <li>請管理員把你加入頻道，或輸入同事給你的 6 位數代碼</li>
+      </ol>
+      <p class="muted small">之後有新版本，App 打開時會自動提醒更新。</p>
+      <footer>
+        <a class="sponsor" href="./">管理員後台</a>
+        <a class="sponsor" href="https://portaly.cc/rcj811/support" target="_blank" rel="noopener">贊助開發者</a>
+      </footer>
+    </main>
+  </div>
+  <script>
+    fetch('app/version.json?t=' + Date.now()).then(r => r.json()).then(v => {
+      document.getElementById('ver').textContent = 'v' + v.versionName;
+      if (v.apks['arm64-v8a']) document.getElementById('main').href = v.apks['arm64-v8a'];
+      if (v.apks['armeabi-v7a']) document.getElementById('v7').href = v.apks['armeabi-v7a'];
+    }).catch(() => {});
+  </script>
+</body>
+</html>
