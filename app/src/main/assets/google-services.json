@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "64767866097",
+    "firebase_url": "https://walkie-talkie-2fdc4-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "walkie-talkie-2fdc4",
+    "storage_bucket": "walkie-talkie-2fdc4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:64767866097:android:557cd3c36c2be61b5b2550",
+        "android_client_info": {
+          "package_name": "com.rcj811.walkie"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "64767866097-8ue6s9ehn1imiqjakoq401qo9fve2lr9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rcj811.walkie",
+            "certificate_hash": "848d9661794df9550c0c1962b5fe5326d9bc05dd"
+          }
+        },
+        {
+          "client_id": "64767866097-470ri87r56tp4luv3un1itss7sea57aj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRRrG-IbAGRO9FHg7u6TzipLGJ46zZu9o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "64767866097-470ri87r56tp4luv3un1itss7sea57aj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
