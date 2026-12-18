@@ -50,6 +50,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -318,7 +319,7 @@ fun RoomScreen(act: MainActivity, session: ChannelSession, me: Me, channel: Chan
             )
             Spacer(Modifier.weight(1f))
             Text(
-                if (ui.callMode) "通話模式：開" else "通話模式",
+                if (ui.callMode) "免持通話：開" else "免持通話",
                 color = if (ui.callMode) C.bg else C.text,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
@@ -421,14 +422,19 @@ fun RoomScreen(act: MainActivity, session: ChannelSession, me: Me, channel: Chan
             Spacer(Modifier.height(16.dp))
         }
 
-        // 按住說話 / 通話模式
+        // 按住說話 / 免持通話
         val btnColor by animateColorAsState(
             when { ui.callMode -> C.green; ui.talking -> C.amber; otherSpeaking -> C.surfaceHi; else -> C.surface }, label = "ptt",
         )
         val scale by animateFloatAsState(if (ui.talking) 1.06f else 1f, label = "pttScale")
+        // 按鈕大小依螢幕：平板（最短邊 ≥ 600dp）維持 190dp；手機縮小為螢幕寬的 42%，最大 150dp
+        val cfg = LocalConfiguration.current
+        val isTablet = cfg.smallestScreenWidthDp >= 600
+        val btnSize = if (isTablet) 190.dp else (cfg.screenWidthDp * 0.42f).coerceIn(120f, 150f).dp
+        val btnFont = if (isTablet) 20.sp else 17.sp
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             val base = Modifier
-                .size(190.dp)
+                .size(btnSize)
                 .scale(scale)
                 .clip(CircleShape)
                 .background(btnColor)
@@ -456,17 +462,17 @@ fun RoomScreen(act: MainActivity, session: ChannelSession, me: Me, channel: Chan
                             else -> "按住說話"
                         },
                         color = when { ui.callMode || ui.talking -> C.bg; otherSpeaking -> C.muted; else -> C.amber },
-                        fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 16.dp), maxLines = 2,
+                        fontSize = btnFont, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 12.dp), maxLines = 2,
                     )
-                    if (ui.callMode) Text("點一下結束通話", color = C.bg, fontSize = 13.sp)
+                    if (ui.callMode) Text("點一下結束", color = C.bg, fontSize = 13.sp)
                     if (ui.talking) Text("${ui.talkSecondsLeft}", color = C.bg, fontFamily = Mono, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
         Spacer(Modifier.height(10.dp))
         Text(
-            if (ui.callMode) "通話模式麥克風一直開著；用喇叭時旁人也聽得到，戴耳機效果最好" else "按返回鍵可退到背景繼續收聽",
+            if (ui.callMode) "免持通話時麥克風一直開著；用喇叭時旁人也聽得到，戴耳機效果最好" else "按返回鍵可退到背景繼續收聽",
             color = C.muted, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
         )
     }

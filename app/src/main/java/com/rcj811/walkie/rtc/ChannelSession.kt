@@ -542,7 +542,7 @@ class ChannelSession(
         }
     }
 
-    /** 通話模式：開啟後麥克風一直開著，不用按按鈕，大家可同時說話（像打電話） */
+    /** 免持通話（callMode）：開啟後麥克風一直開著，不用按按鈕，大家可同時說話（像打電話） */
     fun setCallMode(on: Boolean) {
         if (stopped || on == callMode) return
         if (on && _ui.value.talking) stopTalking()
