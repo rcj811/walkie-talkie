@@ -331,7 +331,7 @@ fun RoomScreen(act: MainActivity, session: ChannelSession, me: Me, channel: Chan
         LcdBar(
             title = ui.channelName,
             sub = if (channel?.isTemp == true) "臨時頻道．代碼" else "固定頻道",
-            right = if (channel?.isTemp == true) channel?.code else null,
+            right = if (channel?.isTemp == true) channel.code else null,
         )
         val tempCh = channel?.takeIf { it.isTemp }
         if (tempCh != null) {
