@@ -1,4 +1,4 @@
-// 隨身對講 管理後台（電腦版）
+// 隨身Call 管理後台（電腦版）
 // 資料和 App 共用同一個 Firebase Realtime Database，結構見 app/src/main/java/.../core/Repo.kt
 import { Radio, Users, Settings, LogOut, Plus, Trash2, Pencil, Search, Heart, ShieldCheck } from 'lucide';
 import { createStore } from './store.js';
@@ -143,7 +143,7 @@ function loginView() {
   <div class="login">
     <section class="login-device">
       <div>
-        <div class="brand">隨身對講 · ADMIN</div>
+        <div class="brand">隨身Call · ADMIN</div>
         <h1>頻道、人員、權限，在這裡一次管好。</h1>
         <p>和手機 App 用同一個帳號系統。員工用 Google 登入 App 一次，就會出現在人員名單，再把他勾進頻道即可。</p>
       </div>
@@ -177,7 +177,7 @@ function shellView() {
   return `
   <div class="shell">
     <nav class="rail" aria-label="主選單">
-      <div class="brand"><b>隨身對講</b><span class="lcd">管理後台</span></div>
+      <div class="brand"><b>隨身Call</b><span class="lcd">管理後台</span></div>
       ${navs.map(([v, ic, label, n]) => `
         <button class="nav-btn ${S.view === v ? 'on' : ''}" data-view="${v}" aria-current="${S.view === v ? 'page' : 'false'}">
           ${icon(ic)}<span>${label}</span><span class="count">${n}</span>

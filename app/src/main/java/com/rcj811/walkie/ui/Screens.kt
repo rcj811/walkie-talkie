@@ -101,7 +101,7 @@ fun LoginScreen(act: MainActivity) {
             contentAlignment = Alignment.Center,
         ) { Text("CH", color = C.amber, fontFamily = Mono, fontSize = 40.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.height(24.dp))
-        Text("隨身對講", color = C.text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text("隨身Call", color = C.text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
         Text("按住就說話，放開就收聽", color = C.muted, fontSize = 15.sp)
         Spacer(Modifier.height(40.dp))
         ActionButton(if (busy) "登入中…" else "用 Google 帳號登入", Modifier.fillMaxWidth(), enabled = !busy) {
@@ -148,7 +148,7 @@ fun HomeScreen(
         item {
             Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("隨身對講", color = C.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("隨身Call", color = C.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     Text(me.name, color = C.muted, fontSize = 13.sp)
                 }
                 Box(Modifier.clickable { showMenu = true }) { Avatar(me.name, me.photo, 40.dp) }
@@ -476,7 +476,7 @@ private fun ToggleChip(label: String, on: Boolean, onClick: () -> Unit) {
 }
 
 private fun shareCode(ctx: Context, ch: ChannelInfo) {
-    val text = "加入我的對講頻道「${ch.name}」\n打開「隨身對講」→ 輸入代碼加入：${ch.code}"
+    val text = "加入我的對講頻道「${ch.name}」\n打開「隨身Call」→ 輸入代碼加入：${ch.code}"
     ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "分享代碼"))
 }
 

@@ -121,7 +121,7 @@ jobs:
         run: |
           PREV=$(git tag -l 'build-*' --sort=-v:refname | head -1)
           {
-            echo "## 隨身對講 v1.0.${{ github.run_number }}"
+            echo "## 隨身Call v1.0.${{ github.run_number }}"
             echo
             echo "### 更新內容"
             if [ -n "$PREV" ]; then
@@ -141,7 +141,7 @@ jobs:
           repository: ${{ env.PUBLIC_REPO }}
           token: ${{ env.RT }}
           tag_name: build-${{ github.run_number }}
-          name: 隨身對講 v1.0.${{ github.run_number }}
+          name: 隨身Call v1.0.${{ github.run_number }}
           body_path: notes.md
           files: |
             pub/walkie-talkie-arm64-v8a.apk
@@ -193,7 +193,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: 隨身對講 v1.0.${{ github.run_number }}
+          name: 隨身Call v1.0.${{ github.run_number }}
           body_path: notes.md
           files: |
             walkie-talkie-${{ github.run_number }}.apk
