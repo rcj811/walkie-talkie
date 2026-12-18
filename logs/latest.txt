@@ -1,0 +1,152 @@
+run=14 status=success sha=5739be5793a425b89b0c8086d16ebda297316622
+rules=ok
+---- rules ----
+  ✔ 未登入不能讀
+  ✔ 第一位可以自稱管理員
+  ✔ 有管理員之後，別人不能自稱
+  ✔ 管理員可以指定別人
+  ✔ 管理員可以取消別人
+  ✔ 寫自己的資料
+  ✔ 不能改別人的資料
+  ✔ 一般人不能看全部人員名單
+  ✔ 管理員可以看全部人員
+  ✔ 一般人不能建固定頻道
+  ✔ 管理員建固定頻道
+  ✔ 一般人不能自己加入固定頻道
+  ✔ 一般人不能把固定頻道加進自己清單
+  ✔ 管理員把 amy 加入
+  ✔ 名稱太長被擋
+  ✔ 開臨時頻道（代碼→頻道→成員）
+  ✔ 代碼已被佔用不能覆蓋
+  ✔ 不能假冒別人建立頻道
+  ✔ 沒登入不能讀代碼
+  ✔ 不能列出全部代碼
+  ✔ 用代碼找到頻道
+  ✔ 別人不能偷改臨時頻道的代碼
+  ✔ ben 加入（第 2 人）
+  ✔ cat 加入（第 3 人）
+  ✔ dan 加入（第 4 人）
+  ✔ eve 加入（第 5 人）
+  ✔ fay 加入（第 6 人）
+  ✔ 第 7 人被擋（上限 6 人）
+  ✔ 人還多時不能刪頻道
+  ✔ 成員登記在線
+  ✔ 不能替別人登記
+  ✔ 外人不能登記在線
+  ✔ 外人看不到在線名單
+  ✔ 成員看得到在線名單
+  ✔ amy 拿麥克風
+  ✔ ben 不能搶正在講的麥克風
+  ✔ ben 不能放掉 amy 的麥克風
+  ✔ 不能假冒別人拿麥克風
+  ✔ amy 放開
+  ✔ 外人不能拿麥克風
+  ✔ 卡住的麥克風（超過 65 秒）可以被接手
+  ✔ 管理員可看全部頻道在線狀態（網頁後台用）
+  ✔ 管理員可看誰在說話（網頁後台用）
+  ✔ 一般人不能看全部在線狀態
+  ✔ 切換通話模式
+  ✔ 網頁後台一次加入成員（多路徑）
+  ✔ 網頁後台一次移出成員
+  ✔ ben 傳訊息給 amy
+  ✔ 不能冒名傳訊息
+  ✔ 外人不能傳訊息
+  ✔ amy 讀自己的收件匣
+  ✔ ben 不能偷看 amy 的收件匣
+  ✔ amy 清空自己的收件匣
+  ✔ fay 離開
+  ✔ eve 離開
+  ✔ dan 離開
+  ✔ cat 離開
+  ✔ ben 離開
+  ✔ 最後一人離開後關閉頻道
+  ✔ 一般人不能刪固定頻道
+  ✔ 管理員刪固定頻道（含清理）
+  ✔ 網頁後台一次刪除頻道（多路徑）
+  ✔ 建立 t2（amy、ben 兩人）
+  ✔ amy 先離開房間：ben 還在，不能關頻道
+  ✔ 外人不能關沒人的臨時頻道
+  ✔ ben 最後離開：關閉頻道並清理
+  ✔ amy 清掉自己清單裡已消失的頻道
+  ✔ 不能清掉還存在的固定頻道
+  ✔ 一般人不能改 TURN
+  ✔ 管理員可以改 TURN
+  ✔ 登入者可以讀 TURN
+規則測試：通過 71，失敗 0
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+---- unit tests ----
+com.rcj811.walkie.LogicTest > Opus參數_已有fmtp時合併 PASSED
+com.rcj811.walkie.LogicTest > 更新_依CPU挑APK PASSED
+com.rcj811.walkie.LogicTest > 沒有Opus時不動 PASSED
+com.rcj811.walkie.LogicTest > 頻道名稱整理 PASSED
+com.rcj811.walkie.LogicTest > 發起方只有一個 PASSED
+com.rcj811.walkie.LogicTest > Opus參數_沒有fmtp時補上 PASSED
+com.rcj811.walkie.LogicTest > 設定檔解析_web_client在appinvite裡 PASSED
+com.rcj811.walkie.LogicTest > 設定檔解析_選對套件並補資料庫網址 PASSED
+com.rcj811.walkie.LogicTest > 更新_版本比較與網址 PASSED
+com.rcj811.walkie.LogicTest > 臨時代碼一定是6位數且不以0開頭 PASSED
+com.rcj811.walkie.LogicTest > TURN設定解析 PASSED
+com.rcj811.walkie.LogicTest > 麥克風權規則 PASSED
+com.rcj811.walkie.LogicTest > 發話上限小於失效時間 PASSED
+---- errors ----
+---- tail ----
+> Task :app:mergeExtDexRelease
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:optimizeReleaseResources
+> Task :app:compileDebugKotlin
+> Task :app:compileReleaseKotlin
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:dexBuilderRelease
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:processReleaseJavaRes
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:mergeReleaseJavaResource
+
+> Task :app:testDebugUnitTest
+
+com.rcj811.walkie.LogicTest > Opus參數_已有fmtp時合併 PASSED
+
+com.rcj811.walkie.LogicTest > 更新_依CPU挑APK PASSED
+
+com.rcj811.walkie.LogicTest > 沒有Opus時不動 PASSED
+
+com.rcj811.walkie.LogicTest > 頻道名稱整理 PASSED
+
+com.rcj811.walkie.LogicTest > 發起方只有一個 PASSED
+
+com.rcj811.walkie.LogicTest > Opus參數_沒有fmtp時補上 PASSED
+
+com.rcj811.walkie.LogicTest > 設定檔解析_web_client在appinvite裡 PASSED
+
+com.rcj811.walkie.LogicTest > 設定檔解析_選對套件並補資料庫網址 PASSED
+
+com.rcj811.walkie.LogicTest > 更新_版本比較與網址 PASSED
+
+com.rcj811.walkie.LogicTest > 臨時代碼一定是6位數且不以0開頭 PASSED
+
+com.rcj811.walkie.LogicTest > TURN設定解析 PASSED
+
+com.rcj811.walkie.LogicTest > 麥克風權規則 PASSED
+
+com.rcj811.walkie.LogicTest > 發話上限小於失效時間 PASSED
+
+> Task :app:mergeDexRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797563474000.json
+
+BUILD SUCCESSFUL in 56s
+70 actionable tasks: 70 executed
