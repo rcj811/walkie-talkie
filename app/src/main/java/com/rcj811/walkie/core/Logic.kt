@@ -56,15 +56,18 @@ object TurnParser {
 /**
  * 調整 SDP 裡的 Opus 語音參數，讓聲音在網路不好時比較穩：
  * - useinbandfec=1：封包掉了可以用下一包的備援資料補回來
- * - usedtx=1：沒講話時幾乎不傳資料，省流量
- * - maxaveragebitrate=32000：語音 32kbps 已經很清楚，也不會吃太多頻寬
+ * - usedtx=0：不省略靜音片段，避免講話開頭被吃掉
+ * - maxaveragebitrate=48000：48kbps 高清語音
+ * - maxplaybackrate / sprop-maxcapturerate=48000：全頻寬，聲音更清楚
  * - stereo=0：對講只要單聲道
  */
 object SdpTweaks {
     private val wanted = linkedMapOf(
         "useinbandfec" to "1",
-        "usedtx" to "1",
-        "maxaveragebitrate" to "32000",
+        "usedtx" to "0",
+        "maxaveragebitrate" to "48000",
+        "maxplaybackrate" to "48000",
+        "sprop-maxcapturerate" to "48000",
         "stereo" to "0",
         "sprop-stereo" to "0",
     )

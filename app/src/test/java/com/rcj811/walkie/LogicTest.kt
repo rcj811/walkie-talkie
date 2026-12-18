@@ -65,8 +65,9 @@ class LogicTest {
         assertTrue(fmtp, fmtp.contains("minptime=10"))
         assertTrue(fmtp, fmtp.contains("useinbandfec=1"))
         assertFalse(fmtp, fmtp.contains("useinbandfec=0"))
-        assertTrue(fmtp, fmtp.contains("usedtx=1"))
-        assertTrue(fmtp, fmtp.contains("maxaveragebitrate=32000"))
+        assertTrue(fmtp, fmtp.contains("usedtx=0"))
+        assertTrue(fmtp, fmtp.contains("maxaveragebitrate=48000"))
+        assertTrue(fmtp, fmtp.contains("maxplaybackrate=48000"))
         assertTrue(out.endsWith("\r\n")) // 結尾換行保留
         assertEquals(sdp.split("\r\n").size, out.split("\r\n").size)
     }

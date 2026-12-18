@@ -30,8 +30,13 @@ class RtcEngine(ctx: Context) {
                 .createInitializationOptions()
         )
         adm = JavaAudioDeviceModule.builder(ctx.applicationContext)
-            .setUseHardwareAcousticEchoCanceler(true) // 手機內建回音消除
-            .setUseHardwareNoiseSuppressor(true)      // 手機內建降噪
+            // 改用 WebRTC 自己的回音消除與降噪（AEC3），多數手機比內建的效果好
+            .setUseHardwareAcousticEchoCanceler(false)
+            .setUseHardwareNoiseSuppressor(false)
+            .setInputSampleRate(48000)   // 48kHz 高音質
+            .setOutputSampleRate(48000)
+            .setUseStereoInput(false)
+            .setUseStereoOutput(false)
             .createAudioDeviceModule()
         factory = PeerConnectionFactory.builder()
             .setAudioDeviceModule(adm)
