@@ -318,29 +318,9 @@ fun RoomScreen(act: MainActivity, session: ChannelSession, me: Me, channel: Chan
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onLeave).padding(8.dp),
             )
             Spacer(Modifier.weight(1f))
-            Text(
-                if (ui.callMode) "免持通話：開" else "免持通話",
-                color = if (ui.callMode) C.bg else C.text,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(if (ui.callMode) C.green else Color.Transparent)
-                    .border(1.dp, if (ui.callMode) C.green else C.line, RoundedCornerShape(50))
-                    .clickable { session.setCallMode(!ui.callMode) }
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-            )
+            ToggleChip("免持通話", ui.callMode) { session.setCallMode(!ui.callMode) }
             Spacer(Modifier.width(8.dp))
-            Text(
-                if (ui.speakerOn) "擴音" else "聽筒",
-                color = C.text,
-                fontSize = 14.sp,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .border(1.dp, C.line, RoundedCornerShape(50))
-                    .clickable { session.setSpeaker(!ui.speakerOn) }
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-            )
+            ToggleChip("擴音", ui.speakerOn) { session.setSpeaker(!ui.speakerOn) }
         }
         Spacer(Modifier.height(8.dp))
         LcdBar(
@@ -472,10 +452,27 @@ fun RoomScreen(act: MainActivity, session: ChannelSession, me: Me, channel: Chan
         }
         Spacer(Modifier.height(10.dp))
         Text(
-            if (ui.callMode) "免持通話時麥克風一直開著；開擴音時旁人也聽得到，戴耳機效果最好" else "按返回鍵可退到背景繼續收聽",
+            "按返回鍵可退到背景繼續收聽",
             color = C.muted, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
         )
     }
+}
+
+/** 開關按鈕：亮綠色＝開啟，再按一次關閉 */
+@Composable
+private fun ToggleChip(label: String, on: Boolean, onClick: () -> Unit) {
+    Text(
+        label,
+        color = if (on) C.bg else C.text,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (on) C.green else Color.Transparent)
+            .border(1.dp, if (on) C.green else C.line, RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+    )
 }
 
 private fun shareCode(ctx: Context, ch: ChannelInfo) {
